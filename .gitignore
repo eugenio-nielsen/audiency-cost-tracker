@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# Datos reales: la base local no se sube al repo
+data/
+.vercel/

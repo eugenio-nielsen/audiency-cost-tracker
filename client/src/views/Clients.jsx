@@ -13,7 +13,9 @@ const emptyForm = settings => ({
   receivedBy: settings.partners[0].id,
   startDate: today(),
   firstChargeMonth: nextMonthOf(today()),
-  billingEvery: 1
+  billingEvery: 1,
+  billingName: '',
+  billingAddress: ''
 })
 
 export default function Clients({ db, run }) {
@@ -86,6 +88,17 @@ export default function Clients({ db, run }) {
             </Field>
           </div>
 
+          <div className="form-grid" style={{ marginTop: 14 }}>
+            <Field label="Razón social / LLC (para invoices)">
+              <input value={form.billingName || ''} placeholder="Ej. GLOBAL REAL ESTATE INVESTMENTS LLC"
+                onChange={e => setForm({ ...form, billingName: e.target.value })} />
+            </Field>
+            <Field label="Dirección de facturación">
+              <textarea rows={2} value={form.billingAddress || ''} placeholder={'95 Merrick Way, Suite 300\nCoral Gables, FL 33134'}
+                onChange={e => setForm({ ...form, billingAddress: e.target.value })} />
+            </Field>
+          </div>
+
           <DeductionsEditor
             deductions={form.deductions}
             onChange={d => setForm({ ...form, deductions: d })}
@@ -128,7 +141,10 @@ export default function Clients({ db, run }) {
             <tbody>
               {db.clients.map(c => (
                 <tr key={c.id} style={c.active ? {} : { opacity: 0.55 }}>
-                  <td className="strong">{c.name}</td>
+                  <td>
+                    <div className="strong">{c.name}</div>
+                    {c.billingName && <div className="muted small">{c.billingName}</div>}
+                  </td>
                   <td className="num">
                     {fmtMoney(c.amount, c.currency)}
                     {c.currency === 'EUR' && <div className="muted small">≈ {fmtUSD(paymentGrossUSD(withRate(c)))}</div>}

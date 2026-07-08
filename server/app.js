@@ -154,6 +154,13 @@ app.put('/api/settings', wrap(async (req, res) => {
   if (eurRate !== undefined && Number(eurRate) > 0) {
     db.settings.eurRate = Math.round(Number(eurRate) * 10000) / 10000
   }
+  const { invoice } = req.body
+  if (invoice) {
+    db.settings.invoice = {
+      issuerName: String(invoice.issuerName ?? db.settings.invoice?.issuerName ?? '').trim(),
+      paymentInfo: String(invoice.paymentInfo ?? db.settings.invoice?.paymentInfo ?? '').trim()
+    }
+  }
   await saveDb(db)
   res.json(db)
 }))
@@ -171,6 +178,8 @@ app.post('/api/clients', wrap(async (req, res) => {
     startDate: /^\d{4}-\d{2}-\d{2}$/.test(b.startDate || '') ? b.startDate : null,
     firstChargeMonth: validMonth(b.firstChargeMonth) ? b.firstChargeMonth : null,
     billingEvery: Number.isFinite(Number(b.billingEvery)) ? Math.max(0, Math.round(Number(b.billingEvery))) : 1,
+    billingName: String(b.billingName || '').trim(),
+    billingAddress: String(b.billingAddress || '').trim(),
     active: b.active !== false,
     createdAt: new Date().toISOString()
   })
@@ -185,12 +194,15 @@ app.put('/api/clients/:id', wrap(async (req, res) => {
   const b = req.body
   Object.assign(c, {
     name: String(b.name ?? c.name).trim(),
-    ...sanitizeMoney(b),
+    // Base con los valores existentes: un PUT parcial no pisa monto/moneda
+    ...sanitizeMoney({ ...c, ...b }),
     receivedBy: b.receivedBy || c.receivedBy,
     deductions: b.deductions ? cleanDeductions(b.deductions) : c.deductions,
     startDate: b.startDate !== undefined ? (/^\d{4}-\d{2}-\d{2}$/.test(b.startDate || '') ? b.startDate : null) : c.startDate,
     firstChargeMonth: b.firstChargeMonth !== undefined ? (validMonth(b.firstChargeMonth) ? b.firstChargeMonth : null) : c.firstChargeMonth,
     billingEvery: b.billingEvery !== undefined && Number.isFinite(Number(b.billingEvery)) ? Math.max(0, Math.round(Number(b.billingEvery))) : c.billingEvery,
+    billingName: b.billingName !== undefined ? String(b.billingName).trim() : c.billingName,
+    billingAddress: b.billingAddress !== undefined ? String(b.billingAddress).trim() : c.billingAddress,
     active: b.active !== undefined ? !!b.active : c.active
   })
   // Los cambios se reflejan en los cobros futuros; los ya generados no se tocan
@@ -253,7 +265,7 @@ app.put('/api/payments/:id', wrap(async (req, res) => {
     client: String(b.client ?? p.client).trim(),
     description: String(b.description ?? p.description).trim(),
     receivedBy: b.receivedBy || p.receivedBy,
-    ...sanitizeMoney(b),
+    ...sanitizeMoney({ ...p, ...b }),
     deductions: b.deductions ? cleanDeductions(b.deductions) : p.deductions
   })
   if (validMonth(b.month)) p.month = b.month
@@ -332,7 +344,7 @@ app.put('/api/expenses/:id', wrap(async (req, res) => {
     date: b.date || e.date,
     name: String(b.name ?? e.name).trim(),
     type: b.type === 'fixed' ? 'fixed' : 'variable',
-    ...sanitizeMoney(b),
+    ...sanitizeMoney({ ...e, ...b }),
     paidBy: b.paidBy || e.paidBy
   })
   await saveDb(db)
@@ -373,7 +385,7 @@ app.put('/api/fixed-costs/:id', wrap(async (req, res) => {
   const b = req.body
   Object.assign(t, {
     name: String(b.name ?? t.name).trim(),
-    ...sanitizeMoney(b),
+    ...sanitizeMoney({ ...t, ...b }),
     paidBy: b.paidBy || t.paidBy,
     dayOfMonth: Number(b.dayOfMonth) || t.dayOfMonth,
     active: b.active !== undefined ? !!b.active : t.active

@@ -6,6 +6,8 @@ export default function Settings({ db, run }) {
   const [names, setNames] = useState(db.settings.partners.map(p => p.name))
   const [split, setSplit] = useState(db.settings.split.map(String))
   const [eurRate, setEurRate] = useState(String(db.settings.eurRate || 1.14))
+  const [issuerName, setIssuerName] = useState(db.settings.invoice?.issuerName || '')
+  const [paymentInfo, setPaymentInfo] = useState(db.settings.invoice?.paymentInfo || '')
 
   const splitOk = Math.abs((Number(split[0]) || 0) + (Number(split[1]) || 0) - 100) < 0.01
   const rateOk = Number(eurRate) > 0
@@ -14,7 +16,8 @@ export default function Settings({ db, run }) {
     run(() => api.saveSettings({
       partners: db.settings.partners.map((p, i) => ({ id: p.id, name: names[i] })),
       split: split.map(Number),
-      eurRate: Number(eurRate)
+      eurRate: Number(eurRate),
+      invoice: { issuerName, paymentInfo }
     }), 'Configuración guardada')
   }
 
@@ -50,6 +53,20 @@ export default function Settings({ db, run }) {
           Lo ya generado y las liquidaciones anteriores conservan la cotización con la que se crearon.
         </p>
         {!rateOk && <p className="form-error">La cotización debe ser mayor a 0.</p>}
+
+        <h3 style={{ fontFamily: 'var(--serif)', fontSize: 16, margin: '22px 0 10px' }}>Datos para invoices</h3>
+        <div className="form-grid">
+          <Field label="Nombre del emisor (firma del invoice)">
+            <input value={issuerName} onChange={e => setIssuerName(e.target.value)} />
+          </Field>
+        </div>
+        <div className="form-grid" style={{ marginTop: 12 }}>
+          <Field label="Payment information (datos bancarios)">
+            <textarea rows={6} value={paymentInfo} onChange={e => setPaymentInfo(e.target.value)}
+              style={{ fontFamily: 'inherit', resize: 'vertical' }} />
+          </Field>
+        </div>
+
         <div className="form-actions">
           <button className="btn" onClick={save} disabled={!splitOk || !rateOk || names.some(n => !n.trim())}>
             Guardar

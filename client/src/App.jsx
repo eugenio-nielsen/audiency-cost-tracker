@@ -6,6 +6,7 @@ import Payments from './views/Payments.jsx'
 import Expenses from './views/Expenses.jsx'
 import FixedCosts from './views/FixedCosts.jsx'
 import Settlements from './views/Settlements.jsx'
+import Invoice from './views/Invoice.jsx'
 import Settings from './views/Settings.jsx'
 
 // Evita que un error en una vista deje toda la pantalla en blanco
@@ -37,6 +38,7 @@ const TABS = [
   { id: 'expenses', label: 'Costos y Gastos' },
   { id: 'fixed', label: 'Costos Fijos' },
   { id: 'settlements', label: 'Liquidaciones' },
+  { id: 'invoice', label: 'Invoice' },
   { id: 'settings', label: 'Configuración' }
 ]
 
@@ -149,6 +151,7 @@ export default function App() {
         {tab === 'expenses' && <Expenses {...props} />}
         {tab === 'fixed' && <FixedCosts {...props} />}
         {tab === 'settlements' && <Settlements {...props} />}
+        {tab === 'invoice' && <Invoice {...props} />}
         {tab === 'settings' && <Settings {...props} />}
       </ErrorBoundary>
 

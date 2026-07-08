@@ -21,7 +21,11 @@ const DEFAULTS = {
       { id: 'p2', name: 'Socio' }
     ],
     split: [50, 50],
-    eurRate: 1.14
+    eurRate: 1.14,
+    invoice: {
+      issuerName: 'Eugenio Nielsen',
+      paymentInfo: 'First Century Bank\n1731 N Elm St Commerce, GA 30529 USA\nAccount Name: Eugenio Nielsen\nRouting No.: 061120084\nAccount No.: 4029804216494\nChecking - ACH'
+    }
   },
   clients: [],
   payments: [],
@@ -64,6 +68,7 @@ function migrate(db) {
   // Migraciones de esquema para bases creadas con versiones anteriores
   if (!db.clients) db.clients = []
   if (!db.settings.eurRate) db.settings.eurRate = 1.14
+  if (!db.settings.invoice) db.settings.invoice = structuredClone(DEFAULTS.settings.invoice)
   for (const p of db.payments) {
     if (!p.month) p.month = (p.date || '').slice(0, 7) || null
     if (p.clientId === undefined) p.clientId = null
@@ -73,6 +78,8 @@ function migrate(db) {
     if (c.billingEvery === undefined || c.billingEvery === null) c.billingEvery = 1
     if (c.startDate === undefined) c.startDate = null
     if (c.firstChargeMonth === undefined) c.firstChargeMonth = null
+    if (c.billingName === undefined) c.billingName = ''
+    if (c.billingAddress === undefined) c.billingAddress = ''
   }
   return db
 }
